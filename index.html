@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Exam Management</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { text-align: center; }
+    section { border: 1px solid #ccc; padding: 15px; margin: 10px 0; border-radius: 8px; }
+    input, button { margin: 5px; padding: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Exam Management System</h1>
+
+  <!-- Marks -->
+  <section>
+    <h2>Marks</h2>
+    <button onclick="loadMarks()">Load Marks</button>
+    <ul id="marksList"></ul>
+    <form onsubmit="addMark(event)">
+      <input type="text" id="student" placeholder="Student Name" required>
+      <input type="text" id="subject" placeholder="Subject" required>
+      <input type="number" id="score" placeholder="Score" required>
+      <button type="submit">Add Mark</button>
+    </form>
+  </section>
+
+  <!-- Seating -->
+  <section>
+    <h2>Seating</h2>
+    <button onclick="loadSeating()">Load Seating</button>
+    <ul id="seatingList"></ul>
+    <form onsubmit="addSeating(event)">
+      <input type="text" id="room" placeholder="Room No" required>
+      <input type="text" id="studentSeat" placeholder="Student Seat" required>
+      <button type="submit">Add Seating</button>
+    </form>
+  </section>
+
+  <!-- Duties -->
+  <section>
+    <h2>Duties</h2>
+    <button onclick="loadDuties()">Load Duties</button>
+    <ul id="dutiesList"></ul>
+    <form onsubmit="addDuty(event)">
+      <input type="text" id="teacher" placeholder="Teacher Name" required>
+      <input type="text" id="dutyRoom" placeholder="Duty Room" required>
+      <button type="submit">Add Duty</button>
+    </form>
+  </section>
+
+  <script>
+    const API = "http://localhost:3000";
+
+    // Marks
+    async function loadMarks() {
+      const res = await fetch(`${API}/marks`);
+      const data = await res.json();
+      const list = document.getElementById("marksList");
+      list.innerHTML = "";
+      data.forEach(m => {
+        let li = document.createElement("li");
+        li.textContent = `${m.student} - ${m.subject} - ${m.score}`;
+        list.appendChild(li);
+      });
+    }
+    async function addMark(e) {
+      e.preventDefault();
+      const student = document.getElementById("student").value;
+      const subject = document.getElementById("subject").value;
+      const score = document.getElementById("score").value;
+      await fetch(`${API}/marks`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ student, subject, score })
+      });
+      loadMarks();
+    }
+
+    // Seating
+    async function loadSeating() {
+      const res = await fetch(`${API}/seating`);
+      const data = await res.json();
+      const list = document.getElementById("seatingList");
+      list.innerHTML = "";
+      data.forEach(s => {
+        let li = document.createElement("li");
+        li.textContent = `Room ${s.room} - Seat: ${s.studentSeat}`;
+        list.appendChild(li);
+      });
+    }
+    async function addSeating(e) {
+      e.preventDefault();
+      const room = document.getElementById("room").value;
+      const studentSeat = document.getElementById("studentSeat").value;
+      await fetch(`${API}/seating`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ room, studentSeat })
+      });
+      loadSeating();
+    }
+
+    // Duties
+    async function loadDuties() {
+      const res = await fetch(`${API}/duties`);
+      const data = await res.json();
+      const list = document.getElementById("dutiesList");
+      list.innerHTML = "";
+      data.forEach(d => {
+        let li = document.createElement("li");
+        li.textContent = `${d.teacher} - Room ${d.dutyRoom}`;
+        list.appendChild(li);
+      });
+    }
+    async function addDuty(e) {
+      e.preventDefault();
+      const teacher = document.getElementById("teacher").value;
+      const dutyRoom = document.getElementById("dutyRoom").value;
+      await fetch(`${API}/duties`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ teacher, dutyRoom })
+      });
+      loadDuties();
+    }
+  </script>
+</body>
+</html>
